@@ -3,13 +3,13 @@
 // Purpose:     Cryptographic engine
 // Author:      Jan Buchholz
 // Created:     2026-04-03
-// Changed:     2026-05-22
+// Changed:     2026-12-25
 /////////////////////////////////////////////////////////////////////////////
 
 #include "cipherengine.h"
 #include <QDateTime>
-#include "jbcrypto/jbhmac.h"
-#include "jbcrypto/jbtwofish.h"
+#include "crypto/pbkdf2_hmac.hpp"
+#include "crypto/twofish.hpp"
 #include "appio.h"
 #include <random>
 
@@ -40,9 +40,9 @@ void CipherEngine::initializeVector(const std::vector<uint8_t>& passphrase, beha
         m_iv.set = true;
     }
     if (m_iv.set) {
-        std::vector<uint8_t> bigKey = JBHmac::pbkdf2HmacSha256(passphrase,
-                                                               m_iv.salt, m_iv.iter,
-                                                               TWOFISH_KEY_SIZE + HMAC_KEYSIZE);
+        std::vector<uint8_t> bigKey = Pbkdf2Hmac(passphrase,
+                                                 m_iv.salt, m_iv.iter,
+                                                 TWOFISH_KEY_SIZE + HMAC_KEYSIZE);
         m_iv.pass_key = std::vector<uint8_t>(bigKey.begin(), bigKey.begin() + TWOFISH_KEY_SIZE);
         m_iv.hmac_key = std::vector<uint8_t>(bigKey.begin() + TWOFISH_KEY_SIZE,
                                              bigKey.begin() + TWOFISH_KEY_SIZE + HMAC_KEYSIZE);
@@ -82,11 +82,11 @@ bool CipherEngine::cipher(const std::vector<uint8_t>& plaintext) {
         m_iv.salt.size() != SALT_SIZE ||
         m_iv.pass_key.size() != TWOFISH_KEY_SIZE ||
         m_iv.hmac_key.size() != HMAC_KEYSIZE ) return false;
-    JBTwofish tf(m_iv.pass_key);
-    m_iv.ciphertext = tf.encryptCBC(plaintext, m_iv.iv);
+    TwofishInitialize(m_iv.pass_key);
+    m_iv.ciphertext = TwofishEncryptCBC(plaintext, m_iv.iv);
     m_iv.ciphertextlen = m_iv.ciphertext.size();
     std::vector<uint8_t> message = createHmacMessage();
-    m_iv.hmac = JBHmac::hmacSha256(m_iv.hmac_key, message);
+    m_iv.hmac = HmacSha256(m_iv.hmac_key, message);
     return m_iv.hmac.size() == HMAC_DIGEST_SIZE;
 }
 
@@ -187,13 +187,13 @@ int CipherEngine::load(const QString& filename) {
 int CipherEngine::decrypt(QByteArray* ba) {
     if (!m_iv.set) return MSG_INTERNAL_ERROR;
     std::vector<uint8_t> message = createHmacMessage();
-    std::vector<uint8_t> hmac = JBHmac::hmacSha256(m_iv.hmac_key, message);
+    std::vector<uint8_t> hmac = HmacSha256(m_iv.hmac_key, message);
     if (hmac != m_iv.hmac) {
         m_iv.set = false;
         return MSG_DECRYPTION_ERROR;
     }
-    JBTwofish tf(m_iv.pass_key);
-    std::vector<uint8_t> plain = tf.decryptCBC(m_iv.ciphertext, m_iv.iv);
+    TwofishInitialize(m_iv.pass_key);
+    std::vector<uint8_t> plain = TwofishDecryptCBC(m_iv.ciphertext, m_iv.iv);
     ba->resize(static_cast<int>(plain.size()));
     std::memcpy(ba->data(), plain.data(), plain.size());
     return MSG_OK;

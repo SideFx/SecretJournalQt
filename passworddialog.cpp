@@ -3,12 +3,13 @@
 // Purpose:     Popup to enter password
 // Author:      Jan Buchholz
 // Created:     2025-10-13
-// Changed:     2026-11-05
+// Changed:     2026-12-25
 /////////////////////////////////////////////////////////////////////////////
 
 #include "passworddialog.h"
 #include "ui_passworddialog.h"
 #include <QPushButton>
+#include "crypto/common.hpp"
 
 PasswordDialog::PasswordDialog(QWidget *parent, CipherEngine& cipherEngine) : QDialog(parent),
     ui(new Ui::PasswordDialog), m_engine(cipherEngine) {
@@ -56,7 +57,7 @@ bool PasswordDialog::checkPassword() {
 }
 
 void PasswordDialog::onOkClicked() {
-    m_engine.initializeVector(qStringToStdVector(ui->lineEditUpper->text()), m_mode);
+    m_engine.initializeVector(QStringToStdVector(ui->lineEditUpper->text()), m_mode);
     setResult(QDialog::Accepted);
 }
 

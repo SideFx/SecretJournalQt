@@ -3,7 +3,7 @@
 // Purpose:     The main window (header)
 // Author:      Jan Buchholz
 // Created:     2025-10-13
-// Changed:     2026-11-26
+// Changed:     2026-12-25
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -66,6 +66,7 @@ private:
     void settingsAfterAddNote();
     void settingsAfterEditNote();
     void settingsAfterDeleteNote();
+    void clearClipboard();
 
     int const MsgDisplayTime = 5000;
 

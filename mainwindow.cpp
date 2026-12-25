@@ -3,7 +3,7 @@
 // Purpose:     The main window
 // Author:      Jan Buchholz
 // Created:     2025-10-13
-// Changed:     2026-11-26
+// Changed:     2026-12-25
 /////////////////////////////////////////////////////////////////////////////
 
 #include "mainwindow.h"
@@ -12,6 +12,8 @@
 #include <QMessageBox>
 #include <QFileInfo>
 #include <QDir>
+#include <QClipboard>
+#include <QMimeData>
 #include "constants.h"
 #include "jbpreferences.h"
 #include "aboutdialog.h"
@@ -314,6 +316,7 @@ void MainWindow::closeEvent(QCloseEvent *e) {
     }
     savePreferences();
     setWindowModified(false);
+    clearClipboard();
     e->accept();
 }
 
@@ -483,7 +486,7 @@ bool MainWindow::fileOpen() {
             result = m_cipherEngine.decrypt(&ba);
             if (result == MSG_OK) {
                 mc_uiLogic->startUp(ba, m_lastFolder);
-                QString title = QString(APPNAME) + " - " + fileInfo.fileName() + PLACEHOLDER;
+                QString title = QString(APPNAME) + " - " + fileInfo.fileName();
                 setWindowTitle(title);
                 settingsAfterLoad();
                 m_statusBar->showMessage(tr("File opened in read-only mode."), MsgDisplayTime);
@@ -515,7 +518,7 @@ bool MainWindow::fileSave(bool saveAs) { //saveAs default false
     }
     int result = m_cipherEngine.encrytAndSave(fName, ba);
     if (result == MSG_OK) {
-        QString title = QString(APPNAME) + " - " + m_fileName + PLACEHOLDER;
+        QString title = QString(APPNAME) + " - " + m_fileName;
         setWindowTitle(title);
         setWindowModified(false);
         m_statusBar->showMessage(tr("File saved."), MsgDisplayTime);
@@ -547,7 +550,7 @@ void MainWindow::settingsAfterNew() {
     ui->listDeleteNote->setEnabled(false);
     // ---user must add new note first!---
     mc_uiLogic->getEditor()->setReadOnly(true);
-    QString title = QString(APPNAME) + " - " + mc_dialogs->UNTITLED_DOCUMENT + PLACEHOLDER;
+    QString title = QString(APPNAME) + " - " + mc_dialogs->UNTITLED_DOCUMENT;
     setWindowTitle(title);
     setWindowModified(false);
 }
@@ -579,4 +582,12 @@ void MainWindow::settingsAfterDeleteNote() {
     ui->listDeleteNote->setEnabled(b);
     bool c = b || ui->mainToggleLock->isChecked();
     mc_uiLogic->getEditor()->setReadOnly(!c);
+}
+
+void MainWindow::clearClipboard() {
+    QClipboard *clipboard = QApplication::clipboard();
+    if (clipboard) {
+        const QMimeData *mimeData = clipboard->mimeData();
+        if (mimeData->hasText()) clipboard->clear(QClipboard::Clipboard);
+    }
 }

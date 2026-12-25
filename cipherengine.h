@@ -3,12 +3,11 @@
 // Purpose:     Cryptographic engine (header)
 // Author:      Jan Buchholz
 // Created:     2026-04-03
-// Changed:     2026-11-01
+// Changed:     2026-12-25
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
 
-#include "jbcrypto/jbcommon.hpp"
 #include "constants.h"
 #include <QByteArray>
 

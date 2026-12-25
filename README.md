@@ -23,12 +23,8 @@ SecretJournalQt uses a layered security approach:
 All cryptographic routines are validated against official test vectors at application startup.
 
 ⚠️ **Endianness Notice (Important)**
-SecretJournalQt currently stores all 32‑bit integer fields using the native endianness of the host system.
-- On little‑endian systems (x86, x64, ARM64), files are written in little‑endian format
-- On big‑endian systems, files are written in big‑endian format. As a result:
-❌ Files are not cross‑endian compatible. A journal created on a little‑endian machine cannot be opened on a big‑endian machine, and vice versa.
+SecretJournalQt >= v2.0 should be compatible with big-endian systems, but this has mainly been untested due to the lack of access to big-endian machines.
 
-Given that the primary target platforms are Windows and macOS - both universally little‑endian - introducing additional complexity for cross‑endian compatibility would provide no practical benefit. For this reason, the current design intentionally avoids extra abstraction layers or conversion logic.
 
 #### Updates
 **2026-04-09:**
@@ -58,4 +54,7 @@ Given that the primary target platforms are Windows and macOS - both universally
 
 **2026-11-26:**
 - Implemented a theme manager to switch between light/dark palette and redraw the svg icons
+
+**2026-12-25:** 
+- Rewrote most of the crypto source code (see Endianess Notice).
 

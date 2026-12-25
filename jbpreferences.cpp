@@ -3,7 +3,7 @@
 // Purpose:     App preferences
 // Author:      Jan Buchholz
 // Created:     2025-11-19
-// Changed:     2026-11-13
+// Changed:     2026-12-25
 /////////////////////////////////////////////////////////////////////////////
 
 #include "jbpreferences.h"
@@ -141,17 +141,15 @@ bool JBPreferences::LoadPreferencesFromDefaultLocation(QString orgName, QString 
 
 QByteArray JBPreferences::ascii85Encode(const QByteArray ba) {
     QByteArray result {};
-    const quint64 l = ba.size();
+    const qsizetype l = ba.size();
     result.reserve(l * 2);
-    quint32 number = 0;
     quint64 i = 0;
     int j;
-    int pad = 0;
     quint8 enc[5] {};
     uint8_t c;
     while (i < l) {
-        number = 0;
-        pad = 0;
+        quint32 number = 0;
+        int pad = 0;
         for (j = 0; j < 4; j++) {
             if (i < l) c = ba[i++]; else {
                 c = 0x00;
@@ -178,7 +176,7 @@ QByteArray JBPreferences::ascii85Encode(const QByteArray ba) {
 
 QByteArray JBPreferences::ascii85Decode(const QByteArray ba, bool *error) {
     QByteArray result {};
-    const quint64 l = ba.size();
+    const qsizetype l = ba.size();
     result.reserve(l);
     quint32 number = 0;
     quint64 i = 0;
@@ -194,15 +192,23 @@ QByteArray JBPreferences::ascii85Decode(const QByteArray ba, bool *error) {
             int cnt = 0;
             for (j = 0; j < 5; j++) {
                 if (i < l) {
+                    if (ba[i] == 32 || (ba[i] >= 9 && ba[i] <= 13)) {
+                        i++;
+                        continue;
+                    }
                     if (ba[i] < 33 || ba[i] > 117) {
                         *error = true;
-                        return {};
+                        return result; // invalid character
                     }
                     number = number * 85 + (ba[i] - cBase);
                     i++;
                     cnt++;
                 }
                 else number = number * 85 + 84;
+            }
+            if (cnt == 1) {
+                *error = true;
+                return result; // incomplete group
             }
             if (cnt >= 2) result.append(number >> 24);
             if (cnt >= 3) result.append(number >> 16);

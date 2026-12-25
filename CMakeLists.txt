@@ -1,5 +1,5 @@
+# 2026-12-25
 cmake_minimum_required(VERSION 3.16)
-
 set(PROJECT_NAME "SecretJournalQt")
 
 project(${PROJECT_NAME} VERSION 0.1 LANGUAGES CXX)
@@ -8,7 +8,7 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23) #!!!
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Network Svg)
@@ -49,13 +49,12 @@ endif()
         passworddialog.h
         passworddialog.cpp
         cipherengine.h cipherengine.cpp
-        jbcrypto/jbcommon.hpp jbcrypto/jbsha.cpp jbcrypto/jbsha.h
-        jbcrypto/jbtwofish.h jbcrypto/jbtwofish.cpp
-        jbcrypto/jbselftest.h jbcrypto/jbselftest.cpp
-        jbcrypto/jbhmac.h jbcrypto/jbhmac.cpp
+        crypto/common.hpp
+        crypto/twofish.hpp
         Info.plist.in
         jbfontcombobox.hpp
         thememanager.hpp
+        crypto/endianess.h crypto/hmac_sha256.hpp crypto/pbkdf2_hmac.hpp crypto/sha256.hpp
     )
 endif()
 
