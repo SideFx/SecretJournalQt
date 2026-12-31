@@ -3,12 +3,12 @@
 // Purpose:     PBKDF2 (Password-Based Key Derivation Function "2")
 // Author:      Jan Buchholz
 // Created:     2025-12-25
-// Changed:     2026-12-25
+// Changed:     2026-12-26
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
 
-#include <Qvector>
+#include <QVector>
 #include <vector>
 #include "endianess.h"
 #include "hmac_sha256.hpp"
