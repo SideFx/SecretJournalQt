@@ -20,7 +20,7 @@ SecretJournalQt uses a layered security approach:
 - Twofish encrypts all journal content
 - HMAC ensures that files cannot be tampered with undetected. 
 
-All cryptographic routines are validated against official test vectors at application startup.
+All cryptographic routines were validated against official test vectors during the development process.
 
 ⚠️ **Endianness Notice (Important)**
 SecretJournalQt >= v2.0 should be compatible with big-endian systems, but this has mainly been untested due to the lack of access to big-endian machines.
